@@ -66,3 +66,4 @@ $$;
 -- Only the service-role client (apps/web/lib/supabase/service.ts) calls this.
 REVOKE EXECUTE ON FUNCTION public.get_user_balance(UUID) FROM PUBLIC, authenticated, anon;
 GRANT EXECUTE ON FUNCTION public.get_user_balance(UUID) TO service_role;
+;
