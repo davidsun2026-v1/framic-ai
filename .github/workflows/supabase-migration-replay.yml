@@ -45,7 +45,7 @@ jobs:
         run: supabase start -x studio,edge-runtime,logflare,vector,supavisor
 
       - name: Reset local database and replay all migrations
-        run: supabase db reset --local
+        run: supabase db reset --local --no-seed
 
       - name: Install PostgreSQL client
         run: |
