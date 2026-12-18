@@ -36,8 +36,12 @@ jobs:
           supabase --version
           test -f supabase/config.toml
           grep -q '^major_version = 17$' supabase/config.toml
-          if grep -R -nE 'supabase (db|migration|link).*(--remote|--project-ref)|SUPABASE_DB_URL|SUPABASE_ACCESS_TOKEN' .github/workflows/supabase-migration-replay.yml; then
-            echo "Remote Supabase targeting is not allowed in this workflow."
+          if [ -n "${SUPABASE_ACCESS_TOKEN:-}" ] || [ -n "${SUPABASE_DB_URL:-}" ]; then
+            echo "Remote Supabase credentials/connection URLs must not be present in this local-only job."
+            exit 1
+          fi
+          if grep -q '^\\[remotes\\.' supabase/config.toml; then
+            echo "Remote Supabase projects must not be configured for this local-only job."
             exit 1
           fi
 
