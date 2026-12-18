@@ -1,6 +1,12 @@
 name: Supabase Migration Replay
 
 on:
+  push:
+    branches: ["chore/reconcile-production-migration-history"]
+    paths:
+      - "supabase/**"
+      - "scripts/verify-local-supabase.sql"
+      - ".github/workflows/supabase-migration-replay.yml"
   pull_request:
     branches: ["main"]
     paths:
