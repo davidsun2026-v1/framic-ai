@@ -25,6 +25,7 @@ DECLARE
   missing_tables text[];
   policy_name text;
   policy_cmd text;
+  policy_roles name[];
   policy_bucket text;
   policy_row record;
   policy_using text;
@@ -149,7 +150,7 @@ BEGIN
     ) AS expected(policy_name, policy_cmd, policy_bucket, needs_using, needs_check)
   LOOP
     SELECT cmd, roles, qual, with_check
-      INTO policy_cmd, policy_using, policy_check
+      INTO policy_cmd, policy_roles, policy_using, policy_check
     FROM pg_policies
     WHERE schemaname = 'storage'
       AND tablename = 'objects'
@@ -164,14 +165,7 @@ BEGIN
         policy_row.policy_name, policy_cmd, policy_row.policy_cmd;
     END IF;
 
-    IF NOT EXISTS (
-      SELECT 1
-      FROM pg_policies
-      WHERE schemaname = 'storage'
-        AND tablename = 'objects'
-        AND policyname = policy_row.policy_name
-        AND roles = ARRAY['authenticated']::name[]
-    ) THEN
+    IF policy_roles IS DISTINCT FROM ARRAY['authenticated']::name[] THEN
       RAISE EXCEPTION 'Storage policy % is not restricted to authenticated',
         policy_row.policy_name;
     END IF;
